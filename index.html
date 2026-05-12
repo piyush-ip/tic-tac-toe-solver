@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tic Tac Toe AI</title>
+</head>
+<body>
+
+<h1>Tic Tac Toe (Minimax + Alpha Beta)</h1>
+
+<table border="1" cellpadding="20">
+    <tr>
+        <td id="0" onclick="play(0)"></td>
+        <td id="1" onclick="play(1)"></td>
+        <td id="2" onclick="play(2)"></td>
+    </tr>
+
+    <tr>
+        <td id="3" onclick="play(3)"></td>
+        <td id="4" onclick="play(4)"></td>
+        <td id="5" onclick="play(5)"></td>
+    </tr>
+
+    <tr>
+        <td id="6" onclick="play(6)"></td>
+        <td id="7" onclick="play(7)"></td>
+        <td id="8" onclick="play(8)"></td>
+    </tr>
+</table>
+
+<h2 id="result"></h2>
+
+<button onclick="resetGame()">Reset</button>
+
+<script>
+
+async function play(index){
+
+    const response = await fetch('/move', {
+        method:'POST',
+        headers:{
+            'Content-Type':'application/json'
+        },
+        body: JSON.stringify({index:index})
+    });
+
+    const data = await response.json();
+
+    if(data.board){
+
+        for(let i=0;i<9;i++){
+            document.getElementById(i).innerText = data.board[i];
+        }
+
+        if(data.winner){
+            document.getElementById("result").innerText =
+                data.winner === "Draw"
+                ? "Match Draw"
+                : data.winner + " Wins";
+        }
+    }
+}
+
+async function resetGame(){
+
+    await fetch('/reset', {
+        method:'POST'
+    });
+
+    for(let i=0;i<9;i++){
+        document.getElementById(i).innerText = "";
+    }
+
+    document.getElementById("result").innerText = "";
+}
+
+</script>
+
+</body>
+</html>
